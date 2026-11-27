@@ -2,12 +2,13 @@
 
 Primera versión de una web de **bolis gourmet caseros** con catálogo interactivo y preparación de pedidos mediante WhatsApp. Diseñada con una estética suave y minimalista.
 
-> ⚠️ **Prototipo:** los **7 sabores y los precios** fueron actualizados con información del negocio; las condiciones de entrega, los medios de pago, las fotografías y el canal oficial de WhatsApp todavía deben confirmarse. Antes de compartirlo con clientes, valida la información del negocio.
+> ⚠️ **Prototipo:** los **8 sabores y los precios** fueron actualizados con información del negocio; las condiciones de entrega, los medios de pago, las fotografías y el canal oficial de WhatsApp todavía deben confirmarse. Antes de compartirlo con clientes, valida la información del negocio.
 
 ## Qué puede hacer
 
-- Explorar y filtrar 7 sabores confirmados: maracuyá, Oreo, capuccino, pie de limón, arequipe, mango biche y fresa.
-- Agregar/quitar unidades por sabor; ver subtotales, cantidades, total y ahorro mayorista.\n- **Precios:** 1 a 12 bolis = **$2.500 COP por unidad**. **13 o más** bolis **sumando todos los sabores** = **$2.000 COP por unidad** para **TODAS las unidades del pedido**.
+- Explorar y filtrar los sabores de maracuyá, Oreo, capuccino, pie de limón, arequipe, mango biche, fresa y chicle.
+- Agregar o quitar unidades por sabor y ver los subtotales, el total y el ahorro.
+- De 1 a 10 bolis, cada unidad cuesta **$3.000 COP**. Desde **11 bolis** en total, cada unidad del pedido cuesta **$2.500 COP**, aunque se combinen sabores.
 - Indicar nombre, contacto, fecha solicitada, domicilio o recogida y pago preferido.
 - Exigir dirección solo si se elige domicilio.
 - Validar carrito vacío, cantidades, teléfono, nombre y fechas.
@@ -66,8 +67,8 @@ No necesitas instalar dependencias.
 
 - `SHOP.whatsapp`: número de WhatsApp de pedidos en formato internacional **57XXXXXXXXXX**. Actualmente `573185500770`, obtenido del aviso original, **no confirmado** como canal de pedidos.
 - `SHOP.alternatePhone`: teléfono secundario del aviso.
-- `PRODUCTS`: sabores confirmados por el negocio; la disponibilidad y las fotos deben confirmarse.\n- `SHOP.retailPrice`, `SHOP.wholesalePrice`, `SHOP.wholesaleThreshold`: parámetros centralizados de las tarifas de venta.
-- El precio anterior de **$3.000 COP** del aviso histórico fue sustituido por las tarifas actuales de **$2.500 y $2.000 al por mayor**.
+- `PRODUCTS` contiene los sabores confirmados por el negocio. La disponibilidad y las fotos deben confirmarse.
+- `SHOP.retailPrice` y `SHOP.wholesalePrice` definen las tarifas por unidad. `SHOP.wholesaleThreshold` indica la cantidad mínima total para aplicar el precio al por mayor.
 
 **2.** Confirmar y ajustar: recogida/domicilios, cobertura, recargos, antelación y franjas horarias, medios de pago, fotos reales, privacidad y teléfonos de contacto.
 

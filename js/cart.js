@@ -16,14 +16,17 @@ export function changeQuantity(cart, productId, delta, products, max = 99) {
   return next;
 }
 
-/** Más de 12 unidades entre TODOS los sabores: precio mayorista en TODO el pedido. */
+export function isWholesaleQuantity(count) {
+  return count >= SHOP.wholesaleThreshold;
+}
+
 export function getCartLines(cart, products) {
   const unpricedLines = products.flatMap((product) => {
     const quantity = clampQuantity(cart[product.id] || 0, SHOP.maxPerFlavor);
     return quantity > 0 ? [{ ...product, quantity }] : [];
   });
   const count = unpricedLines.reduce((sum, item) => sum + item.quantity, 0);
-  const isWholesale = count > SHOP.wholesaleThreshold;
+  const isWholesale = isWholesaleQuantity(count);
   return unpricedLines.map((item) => {
     const unitPrice = isWholesale ? SHOP.wholesalePrice : item.price;
     return {
@@ -41,7 +44,7 @@ export function getCartTotals(cart, products) {
   const count = lines.reduce((sum, item) => sum + item.quantity, 0);
   const total = lines.reduce((sum, item) => sum + item.subtotal, 0);
   const regularTotal = lines.reduce((sum, item) => sum + item.regularSubtotal, 0);
-  const isWholesale = count > SHOP.wholesaleThreshold;
+  const isWholesale = isWholesaleQuantity(count);
   return {
     lines,
     count,
@@ -50,7 +53,7 @@ export function getCartTotals(cart, products) {
     savings: regularTotal - total,
     isWholesale,
     unitPrice: isWholesale ? SHOP.wholesalePrice : SHOP.retailPrice,
-    remainingToWholesale: isWholesale ? 0 : Math.max(0, SHOP.wholesaleThreshold + 1 - count),
+    remainingToWholesale: Math.max(0, SHOP.wholesaleThreshold - count),
   };
 }
 

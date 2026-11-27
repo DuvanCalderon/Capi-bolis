@@ -38,7 +38,7 @@ function visual(product) {
   </svg>`;
 }
 
-function productCard(product) {
+function productCard(product, unitPrice) {
   const quantity = cart[product.id] || 0;
   return `<article class="product-card" style="--product-pale:${product.pale};--product-accent:${product.color}">
     <div class="product-image${product.image ? " has-photo" : ""}${product.imageFrame === "framed" ? " photo-framed" : ""}" ${product.image ? `style="--photo-bg:url(\'${product.image}\')"` : ""}>${product.image ? `<img class="product-photo" src="${product.image}" alt="${product.imageAlt || `Bolis sabor ${product.name}`}" loading="lazy" decoding="async" width="${product.imageWidth || 420}" height="${product.imageHeight || 748}" />` : visual(product)}<span class="product-tag">${product.tag}</span></div>
@@ -46,7 +46,7 @@ function productCard(product) {
       <span class="product-category">${product.category === "frutales" ? "Frutal" : "Cremoso"}</span>
       <h3>${product.name}</h3><p>${product.description}</p>
       <div class="product-bottom">
-        <strong>${formatCOP(product.price)}</strong>
+        <strong>${formatCOP(unitPrice)}</strong>
         <div class="quantity-control" aria-label="Cantidad de ${product.name}">
           <button type="button" class="quantity-btn" data-product="${product.id}" data-delta="-1" aria-label="Quitar uno de ${product.name}" ${quantity === 0 ? "disabled" : ""}>−</button>
           <output aria-label="${quantity} unidades de ${product.name}">${quantity}</output>
@@ -57,15 +57,16 @@ function productCard(product) {
   </article>`;
 }
 
-function renderCatalog() {
+function renderCatalog(isWholesale) {
   const shown = PRODUCTS.filter((product) => currentFilter === "todos" || product.category === currentFilter);
   catalog.innerHTML = shown.length
-    ? shown.map(productCard).join("")
+    ? shown.map(product => productCard(product, isWholesale ? SHOP.wholesalePrice : product.price)).join("")
     : '<p class="empty-catalog">Aún no hay sabores en esta categoría.</p>';
 }
 
-function renderCart() {
+function renderShop() {
   const { lines, count, total, isWholesale, savings, remainingToWholesale, unitPrice } = getCartTotals(cart, PRODUCTS);
+  renderCatalog(isWholesale);
   cartEmpty.hidden = lines.length > 0;
   cartItems.innerHTML = lines.map((item) => `<li class="cart-line">
     <span class="cart-dot" style="background:${item.color}"></span>
@@ -79,10 +80,12 @@ function renderCart() {
   status.textContent = isWholesale
     ? `¡Precio al por mayor aplicado! ${formatCOP(unitPrice)} por boli · Ahorras ${formatCOP(savings)}.`
     : count === 0
-      ? `Lleva 13 bolis o más y cada uno te cuesta ${formatCOP(SHOP.wholesalePrice)}.`
+      ? `Lleva ${SHOP.wholesaleThreshold} bolis o más y cada uno te cuesta ${formatCOP(SHOP.wholesalePrice)}.`
       : `Agrega ${remainingToWholesale} boli${remainingToWholesale === 1 ? "" : "s"} más para pagar ${formatCOP(SHOP.wholesalePrice)} por unidad en todo el pedido.`;
   status.classList.toggle("is-wholesale", isWholesale);
-  document.querySelector("#wholesale-progress").value = Math.min(count, SHOP.wholesaleThreshold + 1);
+  const progress = document.querySelector("#wholesale-progress");
+  progress.max = SHOP.wholesaleThreshold;
+  progress.value = Math.min(count, progress.max);
   const savingsRow = document.querySelector("#wholesale-savings");
   savingsRow.hidden = !isWholesale;
   document.querySelector("#wholesale-savings-amount").textContent = `−${formatCOP(savings)}`;
@@ -99,8 +102,7 @@ function announce(message) {
 
 function updateProduct(productId, delta) {
   cart = changeQuantity(cart, productId, delta, PRODUCTS, SHOP.maxPerFlavor);
-  renderCatalog();
-  renderCart();
+  renderShop();
 }
 
 function handleQuantityClick(event) {
@@ -121,7 +123,7 @@ document.querySelectorAll("[data-filter]").forEach((button) => {
       candidate.setAttribute("aria-pressed", String(active));
     });
     document.querySelector("#filter-summary").textContent = CATEGORY_LABELS[currentFilter];
-    renderCatalog();
+    renderCatalog(getCartTotals(cart, PRODUCTS).isWholesale);
   });
 });
 
@@ -212,5 +214,4 @@ document.querySelector("#send-whatsapp").addEventListener("click", () => {
 document.querySelector("#year").textContent = new Date().getFullYear();
 document.querySelector("#primary-phone").textContent = "318 550 0770";
 document.querySelector("#secondary-phone").textContent = SHOP.alternatePhone.replace(/(\d{3})(\d{3})(\d{4})/, "$1 $2 $3");
-renderCatalog();
-renderCart();
+renderShop();

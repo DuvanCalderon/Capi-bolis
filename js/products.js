@@ -1,16 +1,15 @@
 /**
  * Catálogo real de Capi Bolis, comunicado por el negocio.
- * Precios 2026: $2.500 por unidad; si el carrito supera 12 bolis,
- * TODAS las unidades del pedido cuestan $2.000 cada una.
+ * La tarifa al por mayor se aplica a todo el pedido sumando los sabores.
  * Maracuyá, Oreo, pie de limón y fresa tienen fotos reales. Los demás sabores usan ilustraciones.
  */
 export const SHOP = Object.freeze({
   brand: "Capi Bolis",
   whatsapp: "573185500770", // Número del aviso original; confirmar que es el canal actual de pedidos.
   alternatePhone: "3224805443",
-  retailPrice: 2500,
-  wholesalePrice: 2000,
-  wholesaleThreshold: 12,
+  retailPrice: 3000,
+  wholesalePrice: 2500,
+  wholesaleThreshold: 11, // Cantidad mínima total para la tarifa al por mayor.
   catalogIsDemo: false,
   maxPerFlavor: 99,
 });
@@ -23,6 +22,7 @@ export const PRODUCTS = Object.freeze([
   { id: "arequipe", name: "Arequipe", category: "cremosos", description: "Dulzura clásica y sabor a caramelo.", price: SHOP.retailPrice, color: "#C48B5B", pale: "#F6E4D3", fruit: "🍮", tag: "Dulce" },
   { id: "mango-biche", name: "Mango biche", category: "frutales", description: "Fresco, vibrante y deliciosamente ácido.", price: SHOP.retailPrice, color: "#A7C86C", pale: "#EFF6D8", fruit: "🥭", tag: "Refrescante" },
   { id: "fresa", name: "Fresa", category: "frutales", description: "Un clásico frutal, dulce y delicioso.", price: SHOP.retailPrice, color: "#F49AAB", pale: "#FCE3E7", fruit: "🍓", tag: "Clásico", image: "./assets/images/fresa-real.webp", imageAlt: "Foto real de bolis de fresa Capi Bolis", imageFrame: "framed", imageWidth: 354, imageHeight: 380 },
+  { id: "chicle", name: "Chicle", category: "cremosos", description: "El sabor del chicle de siempre, ahora en un boli.", price: SHOP.retailPrice, color: "#E88AC1", pale: "#FBE4F2", fruit: "🍬", tag: "Dulce" },
 ]);
 
 export const CATEGORY_LABELS = Object.freeze({

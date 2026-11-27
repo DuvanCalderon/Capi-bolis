@@ -1,4 +1,4 @@
-import { formatCOP } from "./cart.js";
+import { formatCOP, isWholesaleQuantity } from "./cart.js";
 import { SHOP } from "./products.js";
 
 export const PAYMENT_LABELS = Object.freeze({
@@ -51,7 +51,10 @@ export function buildOrderMessage(lines, data, total) {
   const delivery = DELIVERY_LABELS[data.delivery] || "Por confirmar";
   const payment = PAYMENT_LABELS[data.payment] || "Por acordar";
   const count = lines.reduce((sum, item) => sum + item.quantity, 0);
-  const wholesale = count > SHOP.wholesaleThreshold;
+  const wholesale = isWholesaleQuantity(count);
+  const rateLabel = wholesale
+    ? `Al por mayor (desde ${SHOP.wholesaleThreshold} bolis)`
+    : `Precio por unidad (hasta ${SHOP.wholesaleThreshold - 1} bolis)`;
   const unitPrice = wholesale ? SHOP.wholesalePrice : SHOP.retailPrice;
   const savings = wholesale ? count * (SHOP.retailPrice - SHOP.wholesalePrice) : 0;
   return [
@@ -62,7 +65,7 @@ export function buildOrderMessage(lines, data, total) {
     ...rows,
     "",
     `*Unidades:* ${count}`,
-    `*Tarifa:* ${wholesale ? "Al por mayor (más de 12 bolis)" : "Precio por unidad (hasta 12 bolis)"}`,
+    `*Tarifa:* ${rateLabel}`,
     `*Precio por unidad:* ${formatCOP(unitPrice)}`,
     ...(wholesale ? [`*Ahorro por mayor:* ${formatCOP(savings)}`] : []),
     `*Total estimado:* ${formatCOP(total)}`,
